@@ -1,0 +1,136 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import { getWorks, pad } from '../lib/works';
+
+const works = await getWorks();
+---
+
+<Base>
+  <section aria-labelledby="work-heading" class="index">
+    <h1 id="work-heading" class="sr-only">작업</h1>
+    <div class="row head" aria-hidden="true">
+      <span>번호</span><span>작업</span><span class="col-field">분야</span><span class="col-year">연도</span>
+    </div>
+    <ul>
+      {
+        works.map((work, i) => (
+          <li>
+            <a href={`/work/${work.id}/`} class="item">
+              <div class="row">
+                <span class="num">{pad(i + 1)}</span>
+                <span class="title">
+                  {work.data.title}
+                  {work.data.titleEn && ` ${work.data.titleEn}`}
+                  <span class="summary">{work.data.summary}</span>
+                </span>
+                <span class="col-field muted">{work.data.fields.join(' · ')}</span>
+                <span class="col-year muted">{work.data.year ?? '—'}</span>
+              </div>
+              <div class="media">
+                {work.data.cover ? (
+                  <Image src={work.data.cover} alt={work.data.coverAlt ?? ''} widths={[640, 1280, 1920]} sizes="(max-width: 1360px) 100vw, 1280px" />
+                ) : (
+                  <div class="slot" aria-hidden="true">{work.data.title} 대표 이미지</div>
+                )}
+              </div>
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+    {works.length === 0 && <p class="muted">아직 올린 작업이 없습니다.</p>}
+  </section>
+</Base>
+
+<style>
+  .index {
+    padding: 40px 0 72px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: var(--cols);
+    gap: 16px;
+    align-items: baseline;
+  }
+  .head {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--ink);
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .col-year {
+    text-align: right;
+  }
+  .item {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+    padding: 24px 0 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  .num {
+    font-family: var(--font-display);
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .title {
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1.3;
+  }
+  .summary {
+    font-size: 16px;
+    font-weight: 400;
+    color: var(--muted);
+    margin-left: 8px;
+  }
+  .muted {
+    font-size: 15px;
+    color: var(--muted);
+  }
+  .media {
+    margin-left: 64px;
+  }
+  .media :global(img),
+  .slot {
+    width: 100%;
+    aspect-ratio: 16 / 7;
+    object-fit: cover;
+  }
+  .slot {
+    background: var(--slot);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .item:hover .title {
+    color: var(--accent);
+  }
+
+  @media (max-width: 720px) {
+    .row {
+      grid-template-columns: 32px minmax(0, 1fr) auto;
+    }
+    .col-field {
+      display: none;
+    }
+    .title {
+      font-size: 22px;
+    }
+    .summary {
+      display: block;
+      margin-left: 0;
+    }
+    .media {
+      margin-left: 0;
+    }
+  }
+</style>

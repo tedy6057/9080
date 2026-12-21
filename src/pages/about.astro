@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="정보">
+  <section class="about">
+    <h1><span class="fun">FUN</span>TION</h1>
+    <!-- 아래 [ ] 부분을 실제 내용으로 바꾸세요. -->
+    <p class="lead">[스튜디오 소개 한두 문장: 무엇을, 왜 만드는지]</p>
+    <dl>
+      <div><dt>하는 일</dt><dd>[제품 디자인, 하드웨어, 웹 …]</dd></div>
+      <div><dt>연락</dt><dd>[이메일 또는 SNS 링크]</dd></div>
+    </dl>
+  </section>
+</Base>
+
+<style>
+  .about {
+    padding: 48px 0 72px;
+    max-width: 720px;
+  }
+  h1 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-size: clamp(40px, 7vw, 72px);
+    line-height: 1;
+  }
+  .fun {
+    color: var(--accent);
+  }
+  .lead {
+    margin: 32px 0;
+    font-size: 20px;
+  }
+  dl {
+    margin: 0;
+    border-top: 1px solid var(--ink);
+  }
+  dl div {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    gap: 16px;
+    padding: 16px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+</style>
