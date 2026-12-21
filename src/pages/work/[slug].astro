@@ -1,0 +1,158 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import { getWorks, pad } from '../../lib/works';
+
+export async function getStaticPaths() {
+  const works = await getWorks();
+  return works.map((work, i) => ({
+    params: { slug: work.id },
+    props: { work, index: i, prev: works[i - 1], next: works[i + 1] },
+  }));
+}
+
+const { work, index, prev, next } = Astro.props;
+const { Content } = await render(work);
+const d = work.data;
+---
+
+<Base title={d.title} description={d.summary}>
+  <article>
+    <header class="intro">
+      <span class="num">{pad(index + 1)}</span>
+      <div>
+        <h1>{d.title}{d.titleEn && <span class="en"> {d.titleEn}</span>}</h1>
+        <p class="summary">{d.summary}</p>
+      </div>
+    </header>
+
+    <dl class="meta">
+      {d.fields.length > 0 && (<div><dt>분야</dt><dd>{d.fields.join(' · ')}</dd></div>)}
+      {d.year && (<div><dt>연도</dt><dd>{d.year}</dd></div>)}
+      {d.role && (<div><dt>역할</dt><dd>{d.role}</dd></div>)}
+    </dl>
+
+    {
+      d.cover ? (
+        <Image class="cover" src={d.cover} alt={d.coverAlt ?? ''} widths={[640, 1280, 1920]} sizes="(max-width: 1360px) 100vw, 1280px" loading="eager" />
+      ) : (
+        <div class="cover slot" aria-hidden="true">{d.title} 대표 이미지</div>
+      )
+    }
+
+    <div class="body">
+      <Content />
+    </div>
+  </article>
+
+  <nav class="pager" aria-label="다른 작업">
+    {prev ? <a href={`/work/${prev.id}/`}>← {prev.data.title}</a> : <span />}
+    <a href="/">목록</a>
+    {next ? <a href={`/work/${next.id}/`}>{next.data.title} →</a> : <span />}
+  </nav>
+</Base>
+
+<style>
+  article {
+    padding: 48px 0 0;
+  }
+  .intro {
+    display: grid;
+    grid-template-columns: 48px minmax(0, 1fr);
+    gap: 16px;
+    align-items: baseline;
+  }
+  .num {
+    font-family: var(--font-display);
+    color: var(--muted);
+  }
+  h1 {
+    margin: 0;
+    font-size: clamp(32px, 5vw, 56px);
+    line-height: 1.15;
+  }
+  .en {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  .summary {
+    margin: 12px 0 0;
+    font-size: 18px;
+    color: var(--muted);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 48px;
+    margin: 32px 0 32px 64px;
+    padding: 16px 0;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+    font-size: 15px;
+  }
+  .meta dt {
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .meta dd {
+    margin: 0;
+  }
+  .cover {
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    object-fit: cover;
+  }
+  .slot {
+    background: var(--slot);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 14px;
+    color: var(--muted);
+  }
+  .body {
+    max-width: 720px;
+    margin: 48px 0 0 64px;
+    font-size: 17px;
+    line-height: 1.8;
+  }
+  .body :global(h2) {
+    font-size: 22px;
+    margin: 48px 0 12px;
+  }
+  .body :global(img) {
+    margin: 32px 0;
+  }
+  .body :global(blockquote) {
+    margin: 0;
+    padding-left: 16px;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+  }
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    margin-top: 72px;
+    padding: 24px 0;
+    border-top: 1px solid var(--ink);
+    font-weight: 500;
+  }
+  .pager a {
+    padding: 12px 0;
+  }
+  .pager a:last-child {
+    text-align: right;
+  }
+  @media (max-width: 720px) {
+    .intro {
+      grid-template-columns: 1fr;
+      gap: 4px;
+    }
+    .meta,
+    .body {
+      margin-left: 0;
+    }
+  }
+</style>

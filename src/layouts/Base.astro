@@ -1,0 +1,99 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+
+const { title, description = 'FUNTION — 기능 있는 재미를 만드는 스튜디오' } =
+  Astro.props;
+const pageTitle = title ? `${title} — FUNTION` : 'FUNTION';
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/about/', label: '정보' },
+  { href: '/', label: '작업' },
+];
+const isCurrent = (href: string) =>
+  href === '/' ? path === '/' || path.startsWith('/work/') : path.startsWith(href);
+---
+
+<!doctype html>
+<html lang="ko">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{pageTitle}</title>
+    <meta name="description" content={description} />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=IBM+Plex+Sans+KR:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">본문으로 건너뛰기</a>
+    <div class="wrap">
+      <header class="site-header">
+        <a href="/" class="logo" aria-label="FUNTION 홈"><span class="fun">FUN</span>TION</a>
+        <nav aria-label="주 메뉴">
+          {
+            nav.map((item) => (
+              <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                {item.label}
+              </a>
+            ))
+          }
+        </nav>
+      </header>
+      <main id="main">
+        <slot />
+      </main>
+      <footer class="site-footer">
+        <span>© {new Date().getFullYear()} FUNTION</span>
+      </footer>
+    </div>
+  </body>
+</html>
+
+<style>
+  .site-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    padding: 28px 0;
+    border-bottom: 1px solid var(--ink);
+  }
+  .logo {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 26px;
+    letter-spacing: 0.02em;
+    color: var(--ink);
+  }
+  .fun {
+    color: var(--accent);
+  }
+  nav {
+    display: flex;
+    gap: 32px;
+    font-size: 16px;
+    font-weight: 500;
+  }
+  nav a {
+    padding: 12px 0;
+  }
+  nav a[aria-current='page'] {
+    text-decoration: underline;
+    text-underline-offset: 6px;
+  }
+  .site-footer {
+    padding: 40px 0 48px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+</style>
